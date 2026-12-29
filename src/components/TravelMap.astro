@@ -8,6 +8,7 @@ interface Props { lang:"id"|"en" }
 const {lang}=Astro.props
 const en=lang==="en"
 const m=travelMap(en)
+const tourUrl = "https://www.viator.com/tours/Jakarta/Private-Tour-Full-day-of-Jakarta-Historical-Tour/d4633-109628P17?pid=P00339361&mcid=42383&medium=link&campaign=jakartahistory-com"
 const homeUrl=en?"/en/":"/"
 const id="/jakarta-travel-map/"
 const english="/en"+id
@@ -98,6 +99,26 @@ const refs=[
 <b>{r.hours} {en?'hours':'jam'}</b><p>{r.intro}</p>
 <ol>{r.stops.map(s=><li><h3>{s.url?<a href={s.url}>{s.name}</a>:s.name}</h3>
 <b>{s.minutes} {en?'min':'menit'}</b><p>{s.detail}</p></li>)}</ol>
+{i === 0 && (
+  <aside class="tour" aria-labelledby="tour-heading">
+    <h3 id="tour-heading">{en ? "Have a full day for Jakarta?" : "Punya waktu seharian di Jakarta?"}</h3>
+    <p>{en
+      ? "For the square alone, you can usually walk in for free. Buy a separate ticket to visit the museum independently. To add Glodok and Monas, Ekaputra Tour offers a private 7–8 hour trip with an English-speaking guide and an air-conditioned vehicle."
+      : "Jika hanya ingin ke Taman Fatahillah, biasanya Anda bisa masuk gratis. Beli tiket terpisah untuk mengunjungi museum secara mandiri. Untuk sekalian ke Glodok dan Monas, Ekaputra Tour menawarkan tur privat sekitar 7–8 jam dengan pemandu berbahasa Inggris dan kendaraan ber-AC."}</p>
+    <p>{en
+      ? "The tour lists 30 minutes in Kota Tua with free public access and an hour at Jakarta History Museum. Admission to the museum and other listed sites is included in the tour price. Viator sells the full tour here, not a standalone museum ticket."
+      : "Jadwal tur mencantumkan 30 menit di area publik Kota Tua yang gratis dan satu jam di Museum Sejarah Jakarta. Harga tur mencakup tiket museum dan objek wisata yang tercantum. Tautan Viator ini untuk paket tur lengkap, bukan tiket museum saja."}</p>
+    <p>{en
+      ? "Pickup and drop-off cover city hotels, apartments and Jakarta’s cruise port. Hotels near CGK airport are excluded. Tips are optional and extra. Check availability, pickup and opening hours for your date before booking."
+      : "Antar jemput mencakup hotel dan apartemen di wilayah kota Jakarta serta pelabuhan kapal pesiar Jakarta. Hotel di sekitar Bandara CGK tidak termasuk. Tip bersifat sukarela dan dibayar terpisah. Cek ketersediaan, titik jemput dan jam buka pada tanggal pilihan Anda sebelum memesan."}</p>
+    <p id="tour-disclosure">{en
+      ? "Affiliate link. We may earn a commission if you book through Viator using this link."
+      : "Tautan afiliasi. Kami dapat menerima komisi jika Anda memesan di Viator melalui tautan ini."}</p>
+    <a class="tour-link" href={tourUrl} rel="sponsored" aria-describedby="tour-disclosure">
+      {en ? "Check tour prices on Viator" : "Cek harga tur di Viator"}
+    </a>
+  </aside>
+)}
 </section>)}
 <section>
 <h2>{en?'Before you leave':'Sebelum berangkat'}</h2>
@@ -143,4 +164,11 @@ summary{display:list-item;cursor:pointer;font-weight:bold;padding:.85rem 0;borde
 .refs{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 a:focus-visible,summary:focus-visible{outline:3px solid #0075bd;outline-offset:2px;box-shadow:0 0 0 6px white}
 @media(max-width:720px){.atlas{grid-template-columns:1fr;gap:1rem}figure{max-width:365px;margin:auto}.refs a,main li a{width:100%}.site-header{padding:12px 14px}}
+.tour{background:#fffaf0;border:1px solid #983821;border-radius:16px;padding:clamp(1rem,3vw,2rem);max-width:48rem}
+.tour p{margin-bottom:1rem}
+#tour-disclosure{font-size:1rem;font-weight:600}
+.tour .tour-link{background:#103c35;color:#fff;font-size:18px;font-weight:700;line-height:1.3;min-height:64px;width:min(100%,320px);padding:8px 12px;border-radius:8px;text-align:center;justify-content:center}
+.tour .tour-link:hover{background:#792d18}
+.tour .tour-link:focus-visible{outline:4px solid #983821;outline-offset:4px}
+@media(max-width:720px){.tour .tour-link{width:100%}}
 </style>
