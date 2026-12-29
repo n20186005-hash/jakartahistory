@@ -1,0 +1,146 @@
+---
+import "../styles/global.css"
+import "../styles/refinement.css"
+import "../styles/bilingual.css"
+import { travelMap } from "../data/travelMap"
+import { sources } from "../data/guide"
+interface Props { lang:"id"|"en" }
+const {lang}=Astro.props
+const en=lang==="en"
+const m=travelMap(en)
+const homeUrl=en?"/en/":"/"
+const id="/jakarta-travel-map/"
+const english="/en"+id
+const absolute=(path:string)=>new URL(path,Astro.site).href
+const switchUrl=en?id:english
+const switchLabel=en?"ID":"EN"
+const points=[
+ [[172,256],[192,211],[192,166]],
+ [[88,518],[151,534],[213,558]],
+ [[66,214],[77,138],[99,68]],
+ [[140,166],[192,166],[244,166]],
+ [[97,398],[149,416],[206,403]]
+]
+const refs=[
+ [en?'Museum registry':'Registri museum',sources.registry],
+ ['Museum Sejarah Jakarta · Google Maps',sources.maps],
+ ['KAI Commuter','https://commuterline.id/'],
+ ['Kebun Raya Bogor','https://kebunraya.id/r/bogor/tour-de-kebun-raya'],
+ ['Museum Betawi · detikTravel','https://travel.detik.com/fototravel/d-8338536/museum-betawi-setu-babakan-wisata-edukatif-gratis-untuk-mengenal-budaya-asli-jakarta'],
+ ['Jakarta Siaga 112','https://js112-bpbd.jakarta.go.id/web/']
+]
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{m.title}</title><meta name="description" content={m.description}/>
+<meta property="og:title" content={m.heading}/><meta property="og:description" content={m.description}/>
+<link rel="canonical" href={absolute(en?english:id)}/>
+<link rel="alternate" hreflang="id" href={absolute(id)}/>
+<link rel="alternate" hreflang="en" href={absolute(english)}/>
+<link rel="alternate" hreflang="x-default" href={absolute(id)}/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+</head>
+<body>
+<a class="skip-link" href="#content">{en ? "Skip to main content" : "Lewati ke isi utama"}</a>
+<header class="site-header"><a class="brand" href={homeUrl}><span><strong>{en ? "Jakarta History Museum" : "Museum Sejarah Jakarta"}</strong><small>{en ? "Independent Kota Tua guide" : "Panduan independen Kota Tua"}</small></span></a><nav aria-label={en ? "Primary" : "Utama"}><a href={homeUrl}>{en ? "Guide" : "Panduan"}</a></nav><div class="header-actions"><a class="language-switch" href={switchUrl} lang={en ? "id" : "en"}>{switchLabel}</a></div></header>
+<main id="content">
+<div class="intro">
+<h1>{m.heading}</h1><p>{m.lead}</p>
+</div>
+<div class="atlas">
+<figure>
+<svg viewBox="0 0 300 594" width="300" height="594" role="img" aria-labelledby="key desc">
+<title id="key">{m.heading}</title>
+<desc id="desc">{en?'Sunda Kelapa lies north of Kota Tua. Trains run south towards Setu Babakan and Bogor. Each coloured line follows its numbered list.':'Sunda Kelapa di utara Kota Tua. Kereta menuju selatan ke arah Setu Babakan dan Bogor. Ikuti daftar bernomor sesuai warna jalur.'}</desc>
+<rect width="300" height="594" rx="18" fill="#f1e6cb"/>
+<path fill="#b7dcd6" d="M0 0H300V52Q237 36 180 64T44 72L41 273H25L30 79L0 76Z"/>
+<path fill="#d4e0b2" d="M12 485Q86 465 165 491T288 484L288 575Q204 593 12 565Z"/>
+<path fill="#a6d5d3" d="M167 428Q237 442 251 403T275 429Q246 472 167 428Z"/>
+<g stroke="#a69572" fill="none" stroke-width="2">
+<path d="M112 113H271V230H113ZM96 193H278M120 91V280M263 96V283M111 242H280"/>
+<path d="M183 288L183 347L229 380M183 347L48 382L48 469L69 496" stroke-dasharray="3 5" stroke="#403a32"/>
+<path d="M280 35V8l-6 10m6-10 6 10" stroke="#103c35"/>
+</g>
+<text x="255" y="26">{en?'N':'U'}</text>
+<text x="16" y="27">{en?'Jakarta Bay':'Teluk Jakarta'}</text>
+<text x="120" y="75">Sunda Kelapa</text>
+<text x="150" y="132">Kota Tua</text>
+<text x="20" y="306">Jakarta Kota</text>
+<text x="193" y="329">KRL ↓</text>
+<text x="20" y="366">Setu Babakan</text>
+<text x="86" y="484">Kebun Raya Bogor</text>
+{points.map((line,i)=><g>
+<polyline points={line.map(p=>p.join(',')).join(' ')} stroke={m.routes[i].color} fill="none" stroke-width="5" stroke-dasharray="7 4"/>
+</g>)}
+{points.map((line,i)=><g>
+{line.map(([x,y],j)=>i===3&&j===1?null:<g>
+<circle cx={x} cy={y} r="17" fill={m.routes[i].color}/>
+<text x={x} y={y+6} text-anchor="middle" fill="white">{i===0&&j===2?'3/2':j+1}</text>
+</g>)}
+</g>)}
+<text x="196" y="287">Fatahillah</text>
+<path d="M201 268L221 239V200L204 180" stroke="#103c35" fill="none"/>
+</svg>
+<figcaption>{en?'Schematic, north up. The shared square is History 3 and Families 2. Southern insets show stop order only.':'Skema, utara di atas. Lapangan adalah titik Sejarah 3 dan Keluarga 2. Dua inset selatan hanya menunjukkan urutan.'}</figcaption>
+</figure>
+<nav aria-label={en?'Route key':'Legenda rute'}>
+{m.routes.map((r,i)=><a href={'#r'+i} style={{'--tone':r.color}}>
+<strong>{i+1} · {r.name} / {r.hours} {en?'h':'jam'}</strong>
+<span>{r.stops.map((s,j)=><span>{j+1}. {s.name} </span>)}</span>
+</a>)}
+</nav>
+</div>
+<p>{en?'Times are planning allowances including breaks and the return leg. From the square allow another 10–15 minutes on foot each way for Jakarta Kota station. Check train destinations and return services on the day.':'Waktu perkiraan mencakup istirahat dan perjalanan pulang. Dari lapangan tambahkan 10–15 menit jalan kaki tiap arah ke Stasiun Jakarta Kota. Periksa tujuan kereta dan jadwal pulang pada hari kunjungan.'}</p>
+{m.routes.map((r,i)=><section id={'r'+i} style={{'--tone':r.color}}>
+<h2>{i+1} · {r.name} — {r.area}</h2>
+<b>{r.hours} {en?'hours':'jam'}</b><p>{r.intro}</p>
+<ol>{r.stops.map(s=><li><h3>{s.url?<a href={s.url}>{s.name}</a>:s.name}</h3>
+<b>{s.minutes} {en?'min':'menit'}</b><p>{s.detail}</p></li>)}</ol>
+</section>)}
+<section>
+<h2>{en?'Before you leave':'Sebelum berangkat'}</h2>
+<p>{en?'Choose a weekday morning after checking closures. In the rainy season keep an indoor option and check flood alerts. Confirm group visits directly before fixing dates. Carry passport, visa if required, insurance and secure offline copies of your itinerary.':'Pilih pagi hari kerja setelah memeriksa jadwal tutup. Saat musim hujan siapkan pilihan dalam ruangan dan cek peringatan banjir. Konfirmasi kunjungan rombongan sebelum menentukan tanggal. Bawa paspor, visa bila perlu, asuransi dan salinan luring rencana perjalanan yang tersimpan aman.'}</p>
+<p>{en?'Check your transit card balance, carry small rupiah notes for stalls and ask before relying on credit cards. Save maps offline, check mobile data and pack a type C/F adapter if needed. Keep bags close on trains, dress modestly at places of worship and check service charges before tipping. In Jakarta call 112 for emergencies.':'Cek saldo kartu perjalanan, bawa uang rupiah kecil untuk warung dan tanyakan penerimaan kartu kredit. Simpan peta luring, cek paket data dan siapkan adaptor tipe C/F bila perlu. Jaga tas di kereta, berpakaian sopan di tempat ibadah dan cek biaya layanan sebelum memberi tip. Untuk keadaan darurat di Jakarta hubungi 112.'}</p>
+<div class="refs">{refs.map(([label,url])=><a href={url}>{label} ↗</a>)}</div>
+</section>
+<section><h2>{en?'Common questions':'Pertanyaan umum'}</h2>
+{m.faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</section>
+</main><footer class="site-footer"><div class="footer-top"><div class="brand"><strong>{en ? "Jakarta History Museum" : "Museum Sejarah Jakarta"}</strong></div><p>{en ? "An independent visitor guide; not affiliated with the museum, government or area operators." : "Panduan pengunjung independen; tidak berafiliasi dengan museum, pemerintah atau operator kawasan."}</p></div><div class="footer-bottom"><span>© 2026 Jakarta History Visitor Guide</span><div><a href={`${homeUrl}privacy/`}>{en ? "Privacy Policy" : "Kebijakan Privasi"}</a><a href={`${homeUrl}terms/`}>{en ? "Terms" : "Syarat Layanan"}</a><a href={`${homeUrl}cookie-settings/`}>{en ? "Cookie Settings" : "Pengaturan Cookie"}</a></div></div></footer>
+</body></html>
+<style>
+:global(html){scroll-behavior:auto}
+.site-header nav a{min-height:48px}
+main::before{display:none}
+main a,summary{scroll-margin:1rem}
+
+.site-header{position:relative;background:#103c35}
+.site-header .language-switch{min-width:48px;justify-content:center}
+main{width:min(91%,980px);margin:auto;line-height:1.65;padding:3rem 0;overflow-wrap:anywhere}
+.intro{max-width:48rem}
+main h1,main h2,main h3{line-height:1.12;letter-spacing:-.035em;margin:0 0 1rem;color:var(--tone,#103c35)}
+main h1{font-size:clamp(2.35rem,6vw,5rem)}
+main h2{font-size:clamp(1.9rem,4vw,3rem)}
+main h3{font-size:1.45rem;margin:0}
+main p{max-width:72ch;font-size:1.08rem;margin:.65rem 0 1.6rem}
+.atlas{display:grid;grid-template-columns:minmax(292px,365px) 1fr;gap:2rem;align-items:center;margin:2rem auto}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+text{font:700 16px system-ui}
+text:not([fill]){fill:#103c35}
+figcaption{font-size:.94rem;margin-top:.6rem}
+.atlas nav{display:grid;gap:.8rem}
+.atlas a{display:block;background:#fffaf0;border-left:6px dashed var(--tone);padding:.8rem 1rem;color:var(--tone)}
+.atlas strong,.atlas span span{display:block}
+.atlas strong{font-size:1.22rem}
+section{padding:2rem 0;border-top:3px dashed var(--tone,#103c35)}
+ol{padding-left:1.6rem}
+li::marker,b{font-weight:bold;color:var(--tone,#103c35)}
+main a:not(.atlas a){text-decoration:underline;text-underline-offset:4px}
+a,summary{min-height:48px;display:inline-flex;align-items:center}
+summary{display:list-item;cursor:pointer;font-weight:bold;padding:.85rem 0;border-bottom:1px solid #ad9d80}
+.refs{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+a:focus-visible,summary:focus-visible{outline:3px solid #0075bd;outline-offset:2px;box-shadow:0 0 0 6px white}
+@media(max-width:720px){.atlas{grid-template-columns:1fr;gap:1rem}figure{max-width:365px;margin:auto}.refs a,main li a{width:100%}.site-header{padding:12px 14px}}
+</style>
